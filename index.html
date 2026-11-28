@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-stone-950 text-stone-100 font-sans selection:bg-emerald-600 selection:text-white">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeu de Cartes Islamique</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Lexend & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Lexend', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            emerald: {
+              950: '#022c22',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+              500: '#10b981',
+              400: '#34d399',
+            },
+            amber: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          },
+          backgroundImage: {
+            'islamic-pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23d97706' fill-opacity='0.06' fill-rule='evenodd'%3E%3Cpath d='M30 30L15 0h30L30 30zM0 30l30 15v-30L0 30zm60 0L30 15v30l30-15zM30 30l15 30H15l15-30z'/%3E%3C/g%3E%3C/svg%3E\")",
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1c1917;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #047857;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #059669;
+    }
+
+    .card-shadow {
+      box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.55), 0 8px 12px -6px rgba(0, 0, 0, 0.4);
+    }
+
+    .text-blur {
+      filter: blur(10px);
+      user-select: none;
+      transition: filter 0.25s ease;
+    }
+
+    .card-flip-enter {
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="h-full bg-stone-950 bg-islamic-pattern text-stone-200 flex flex-col antialiased overflow-x-hidden">
+
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- HEADER ÉPURÉ -->
+    <header class="border-b border-emerald-900/60 bg-stone-900/90 backdrop-blur-md sticky top-0 z-40 px-4 py-3">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Logo & Titre -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-900 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-md">
+            <i class="fa-solid fa-kaaba text-lg"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight tracking-wide text-white flex items-center gap-2">
+              Jeu de Cartes Islamique
+              <span id="deckTotalBadge" class="text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded-full font-medium">115 cartes</span>
+            </h1>
+            <p class="text-xs text-stone-400 font-arabic">حقائب المعرفة الإسلامية</p>
+          </div>
+        </div>
+
+        <!-- Bascule Mode Maître du jeu / Révision Solo -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="bg-stone-950 p-1 rounded-xl border border-stone-800 flex items-center text-xs">
+            <button id="modeMasterBtn" onclick="setGameMode('master')" class="px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-emerald-700 text-white shadow">
+              <i class="fa-solid fa-eye text-amber-300"></i>
+              <span>Maître du jeu</span>
+            </button>
+            <button id="modeSoloBtn" onclick="setGameMode('solo')" class="px-3 py-1.5 rounded-lg font-medium text-stone-400 hover:text-stone-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-eye-slash"></i>
+              <span>Révision Solo</span>
+            </button>
+          </div>
+
+          <button onclick="openModal('addCardModal')" class="bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-600 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span class="hidden sm:inline">Ajouter</span>
+          </button>
+
+          <button onclick="openModal('rulesModal')" class="text-stone-400 hover:text-stone-200 p-2 text-sm transition" title="Règles du jeu">
+            <i class="fa-solid fa-circle-question text-lg"></i>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col gap-5">
+
+      <!-- BARRE DE FILTRES & RECHERCHE -->
+      <section class="bg-stone-900/75 border border-stone-800/80 rounded-2xl p-4 backdrop-blur-sm">
+        <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+          
+          <!-- Catégories -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 text-xs">
+            <div id="categoryFilterContainer" class="flex gap-2 shrink-0">
+              <!-- Généré via JS -->
+            </div>
+          </div>
+
+          <!-- Recherche & Mélange -->
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div class="relative flex-1 lg:w-60">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-stone-500 text-xs"></i>
+              <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Rechercher dans le paquet..."
+                class="w-full bg-stone-950 border border-stone-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-emerald-600 transition">
+            </div>
+            <button onclick="shuffleDeck()" title="Mélanger le paquet" class="bg-stone-800 hover:bg-amber-600/20 hover:text-amber-400 border border-stone-700 text-stone-300 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-shuffle"></i>
+              <span>Mélanger</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CARTE PRINCIPALE -->
+      <section class="flex-1 flex flex-col items-center justify-center max-w-3xl mx-auto w-full">
+        
+        <div id="cardElement" class="w-full bg-stone-900 border-2 border-emerald-900/80 rounded-3xl card-shadow overflow-hidden flex flex-col transition-all duration-300 card-flip-enter relative">
+          
+          <!-- ENTÊTE DE LA CARTE : LA RÉPONSE -->
+          <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 p-5 md:p-6 border-b border-amber-500/30 relative">
+            
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <span id="cardCategoryBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                <i class="fa-solid fa-tag"></i>
+                <span id="cardCategoryText">Catégorie</span>
+              </span>
+
+              <div class="flex items-center space-x-3">
+                <button id="favBtn" onclick="toggleFavorite()" title="Ajouter aux favoris" class="text-stone-400 hover:text-amber-400 transition text-base p-1">
+                  <i class="fa-regular fa-star"></i>
+                </button>
+                <span id="cardCounter" class="text-xs font-mono font-semibold text-emerald-300 bg-emerald-950/90 border border-emerald-800 px-2.5 py-1 rounded-lg">
+                  1 / 115
+                </span>
+              </div>
+            </div>
+
+            <!-- ZONE D'AFFICHAGE DE LA RÉPONSE -->
+            <div class="text-center py-3.5 px-4 bg-stone-950/70 rounded-2xl border border-emerald-800/50 relative overflow-hidden">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] uppercase tracking-widest text-emerald-400/80 font-bold mx-auto">
+                  <i class="fa-solid fa-key mr-1"></i>Réponse
+                </span>
+                <button id="eyeToggleBtn" onclick="toggleAnswerVisibility()" title="Masquer ou afficher la réponse" class="text-stone-400 hover:text-amber-400 text-xs transition px-1.5 py-0.5 rounded">
+                  <i id="eyeToggleIcon" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              
+              <div id="answerContentWrapper" class="transition">
+                <h2 id="cardAnswer" class="text-xl md:text-2xl font-extrabold text-amber-400 tracking-wide leading-snug">
+                  --
+                </h2>
+                <p id="cardArabicAnswer" class="hidden font-arabic text-2xl md:text-3xl text-amber-300 mt-1 leading-relaxed" dir="rtl"></p>
+                <p id="cardSubAnswer" class="hidden text-xs md:text-sm text-stone-300 mt-1.5 italic"></p>
+              </div>
+
+              <!-- Bouton de révélation en mode Solo / Masqué -->
+              <button id="maskOverlayBtn" onclick="toggleAnswerVisibility()" class="hidden absolute inset-0 bg-stone-950/95 backdrop-blur-md flex items-center justify-center text-stone-200 text-sm font-semibold hover:bg-stone-900 transition cursor-pointer">
+                <i class="fa-solid fa-eye text-amber-400 mr-2"></i> Cliquer pour révéler la réponse
+              </button>
+            </div>
+
+          </div>
+
+          <!-- CORPS DE LA CARTE : LES INDICES DIRECTS -->
+          <div class="p-5 md:p-7 flex-1 flex flex-col justify-between space-y-5 bg-gradient-to-b from-stone-900 to-stone-950">
+            
+            <div class="space-y-3">
+              <!-- INDICE 1 -->
+              <div class="p-4 rounded-2xl border border-stone-800 bg-stone-900/85">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="w-5 h-5 rounded-full bg-emerald-900 text-emerald-300 border border-emerald-700 flex items-center justify-center text-[11px] font-extrabold shrink-0">1</span>
+                  <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Premier indice</span>
+                </div>
+                <p id="clue1Text" class="text-sm text-stone-100 leading-relaxed">--</p>
+              </div>
+
+              <!-- INDICE 2 -->
+              <div class="p-4 rounded-2xl border border-stone-800 bg-stone-900/85">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="w-5 h-5 rounded-full bg-amber-950 text-amber-300 border border-amber-700 flex items-center justify-center text-[11px] font-extrabold shrink-0">2</span>
+                  <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Deuxième indice</span>
+                </div>
+                <p id="clue2Text" class="text-sm text-stone-100 leading-relaxed">--</p>
+              </div>
+
+              <!-- INDICE 3 -->
+              <div class="p-4 rounded-2xl border border-stone-800 bg-stone-900/85">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="w-5 h-5 rounded-full bg-emerald-900 text-emerald-300 border border-emerald-700 flex items-center justify-center text-[11px] font-extrabold shrink-0">3</span>
+                  <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Troisième indice</span>
+                </div>
+                <p id="clue3Text" class="text-sm text-stone-100 leading-relaxed">--</p>
+              </div>
+            </div>
+
+            <!-- CONTRÔLES DE NAVIGATION -->
+            <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between gap-3">
+              <button onclick="prevCard()" class="flex-1 bg-stone-800 hover:bg-stone-700 text-stone-200 py-3 px-4 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 border border-stone-700">
+                <i class="fa-solid fa-arrow-left"></i> Précédente
+              </button>
+
+              <button onclick="randomCard()" title="Tirer une carte au hasard" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-500/40 p-3 rounded-xl transition flex items-center justify-center">
+                <i class="fa-solid fa-dice text-lg"></i>
+              </button>
+
+              <button onclick="nextCard()" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white py-3 px-4 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 border border-emerald-600 shadow-md">
+                Suivante <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="border-t border-stone-800/80 bg-stone-950 py-3.5 px-6 text-center text-xs text-stone-500">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+        <span>Jeu de cartes éducatif islamique — Utilisez les flèches ← → et Espace</span>
+        <span class="font-arabic text-amber-500/80 text-sm">رَبِّ زِدْنِي عِلْمًا</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MODAL : AJOUTER UNE CARTE -->
+  <div id="addCardModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-stone-900 border border-emerald-900/80 rounded-3xl w-full max-w-lg p-6 space-y-4 card-shadow max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+        <h3 class="font-bold text-stone-100 text-base flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle text-emerald-400"></i> Ajouter une carte personnalisée
+        </h3>
+        <button onclick="closeModal('addCardModal')" class="text-stone-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="addCardForm" onsubmit="saveCustomCard(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-stone-300 mb-1">Catégorie *</label>
+          <select id="newCategory" required class="w-full bg-stone-950 border border-stone-800 rounded-xl p-2.5 text-stone-200 focus:outline-none focus:border-emerald-600">
+            <option value="prophetes">Prophètes et Messagers</option>
+            <option value="anges">Les Anges</option>
+            <option value="noms_allah">Les Noms d'Allah</option>
+            <option value="sahaba">Les Compagnons (Sahaba)</option>
+            <option value="savants">Éminents Savants (Salaf)</option>
+            <option value="invocations">Invocations méritoires</option>
+            <option value="animaux">Animaux Historiques</option>
+            <option value="lieux">Lieux Sacrés & Historiques</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-stone-300 mb-1">Réponse (ou formule phonétique pour une invocation) *</label>
+          <input type="text" id="newAnswer" required placeholder="Ex: Bismillahi, tawakkaltu 'ala Allahi..." class="w-full bg-stone-950 border border-stone-800 rounded-xl p-2.5 text-stone-200 focus:outline-none focus:border-emerald-600">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-stone-300 mb-1">Texte arabe (Optionnel)</label>
+          <input type="text" id="newArabic" dir="rtl" placeholder="بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ..." class="w-full bg-stone-950 border border-stone-800 rounded-xl p-2.5 text-stone-200 font-arabic text-base focus:outline-none focus:border-emerald-600">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-stone-300 mb-1">Traduction / Précision (Optionnel)</label>
+          <input type="text" id="newSubAnswer" placeholder="Ex: Au nom d'Allah, je place ma confiance en Allah..." class="w-full bg-stone-950 border border-stone-800 rounded-xl p-2.5 text-stone-200 focus:outline-none focus:border-emerald-600">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-emerald-400 mb-1">Premier indice (Subtil / Contexte) *</label>
+          <textarea id="newClue1" required rows="2" placeholder="Premier indice..." class="w-full bg-stone-950 border border-stone-800 rounded-xl p-2.5 text-stone-200 focus:outline-none focus:border-emerald-600"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-amber-400 mb-1">Deuxième indice (Intermédiaire) *</label>
+          <textarea id="newClue2" required rows="2" placeholder="Deuxième indice..." class="w-full bg-stone-950 border border-stone-800 rounded-xl p-2.5 text-stone-200 focus:outline-none focus:border-emerald-600"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-emerald-400 mb-1">Troisième indice (Précis) *</label>
+          <textarea id="newClue3" required rows="2" placeholder="Troisième indice..." class="w-full bg-stone-950 border border-stone-800 rounded-xl p-2.5 text-stone-200 focus:outline-none focus:border-emerald-600"></textarea>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('addCardModal')" class="bg-stone-800 text-stone-300 px-4 py-2 rounded-xl font-semibold hover:bg-stone-700">Annuler</button>
+          <button type="submit" class="bg-emerald-700 text-white px-5 py-2 rounded-xl font-semibold hover:bg-emerald-600 border border-emerald-500">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : RÈGLES DU JEU -->
+  <div id="rulesModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-stone-900 border border-emerald-900/80 rounded-3xl w-full max-w-xl p-6 space-y-4 card-shadow">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+        <h3 class="font-bold text-stone-100 text-base flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-amber-400"></i> Principe du Jeu
+        </h3>
+        <button onclick="closeModal('rulesModal')" class="text-stone-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-stone-300 leading-relaxed max-h-[70vh] overflow-y-auto pr-1">
+        <div class="bg-emerald-950/60 p-3.5 rounded-xl border border-emerald-800/60">
+          <h4 class="font-bold text-emerald-300 text-sm mb-1">Déroulement d'une manche :</h4>
+          <p>La réponse figure en en-tête de la carte, accompagnée de ses indices progressifs en dessous. Le meneur de jeu énonce le premier indice, puis le deuxième et le troisième si nécessaire.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-amber-400 text-sm">Catégorie Invocations méritoires :</h4>
+          <p>Pour les cartes d'invocations, le joueur interrogé doit <strong>formuler l'invocation complète</strong> à partir des indices (circonstance de récitation, mérite rapporté dans la Sunna et début de la formule).</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-amber-400 text-sm">Mode Maître du jeu vs Révision Solo :</h4>
+          <ul class="list-disc list-inside space-y-1 text-stone-300">
+            <li><strong>Maître du jeu :</strong> La réponse est affichée directement en en-tête pour celui qui lit les indices.</li>
+            <li><strong>Révision Solo :</strong> La réponse est floutée automatiquement ; cliquez sur l'en-tête (ou appuyez sur Espace) pour vérifier votre réponse.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-2 text-right">
+        <button onclick="closeModal('rulesModal')" class="bg-emerald-700 text-white px-5 py-2 rounded-xl font-semibold hover:bg-emerald-600">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONNÉES & LOGIQUE JAVASCRIPT -->
+  <script>
+    const CATEGORIES = {
+      all: { label: "Toutes", icon: "fa-layer-group" },
+      prophetes: { label: "Prophètes", icon: "fa-feather" },
+      anges: { label: "Les Anges", icon: "fa-dove" },
+      noms_allah: { label: "Noms d'Allah", icon: "fa-sun" },
+      sahaba: { label: "Compagnons", icon: "fa-users-line" },
+      savants: { label: "Savants Salaf", icon: "fa-book-bookmark" },
+      invocations: { label: "Invocations", icon: "fa-hands-praying" },
+      animaux: { label: "Animaux", icon: "fa-paw" },
+      lieux: { label: "Lieux Sacrés", icon: "fa-kaaba" },
+      favorites: { label: "Favoris", icon: "fa-star" }
+    };
+
+    // BASE DE DONNÉES : 115 CARTES EXIGEANTES ET VARIÉES
+    const DEFAULT_CARDS = [
+      // ==================== PROPHÈTES & MESSAGERS (20) ====================
+      {
+        id: 1,
+        category: 'prophetes',
+        answer: 'Mohammed ﷺ',
+        clues: [
+          'Mon père s’est éteint à Yathrib avant même ma naissance, et j’ai été confié durant ma petite enfance à une nourrice des Banu Sa’d.',
+          'Avant la prophétie, j’ai participé au pacte d’honneur « Hilf al-Fudul » et j’ai arbitré le replacement de la Pierre Noire.',
+          'J’ai accompli le voyage nocturne d’Al-Isra’ wal-Mi’raj et scellé la lignée de tous les messagers envoyés à l’humanité.'
+        ]
+      },
+      {
+        id: 2,
+        category: 'prophetes',
+        answer: 'Moussa (Moïse) عليه السلام',
+        clues: [
+          'Ma mère reçut l’inspiration divine de me déposer dans un coffre confié aux flots d’un grand fleuve, tandis que ma sœur suivait ma trace de loin.',
+          'J’ai passé dix années à paître les troupeaux d’un homme pieux à Madyan en dot pour épouser l’une de ses filles.',
+          'Allah m’a adressé directement la Parole dans la vallée sacrée de Tuwa et m’a accordé neuf signes éclatants face à Pharaon.'
+        ]
+      },
+      {
+        id: 3,
+        category: 'prophetes',
+        answer: 'Ibrahim (Abraham) عليه السلام',
+        clues: [
+          'J’ai médité sur le coucher des astres, de la lune et du soleil afin de démontrer à mon peuple l’absurdité de leur culte.',
+          'Mon père Azar fabriquait des idoles de ses propres mains, et j’ai brisé les statues de la cité en laissant intacte la plus grande.',
+          'Le feu ardent dans lequel Nimrod me fit catapulter devint fraîcheur et paix par ordre d’Allah.'
+        ]
+      },
+      {
+        id: 4,
+        category: 'prophetes',
+        answer: 'Youssouf (Joseph) عليه السلام',
+        clues: [
+          'Mon père me recommanda de ne pas raconter ma vision nocturne de onze étoiles, du soleil et de la lune à mes aînés.',
+          'Vendu à vil prix par une caravane, je fus recueilli par un haut dignitaire d’Égypte qui dit à son épouse d’honorer mon séjour.',
+          'Après plusieurs années de prison injuste, l’interprétation du rêve des sept épis verts et secs me plaça à la tête des greniers du royaume.'
+        ]
+      },
+      {
+        id: 5,
+        category: 'prophetes',
+        answer: 'Nouh (Noé) عليه السلام',
+        clues: [
+          'Les notables de mon peuple refusaient de me suivre sous prétexte que seuls les plus humbles parmi eux avaient cru en mon message.',
+          'J’ai invoqué mon Seigneur nuit et jour, en secret et en public, durant neuf cent cinquante années.',
+          'Mon embarcation s’est finalement immobilisée sur le mont Al-Joudi après que les eaux eurent englouti la terre.'
+        ]
+      },
+      {
+        id: 6,
+        category: 'prophetes',
+        answer: 'Daoud (David) عليه السلام',
+        clues: [
+          'Deux plaideurs escaladèrent le mur de mon sanctuaire pour me soumettre un différend au sujet de quatre-vingt-dix-neuf brebis et d’une seule.',
+          'Les montagnes et les oiseaux s’unissaient à moi matin et soir pour glorifier Allah au rythme de ma voix.',
+          'J’ai reçu le Zabour et Allah a assoupli le fer entre mes mains pour façonner des cottes de mailles.'
+        ]
+      },
+      {
+        id: 7,
+        category: 'prophetes',
+        answer: 'Souleyman (Salomon) عليه السلام',
+        clues: [
+          'J’ai rendu un jugement plein de discernement concernant un champ cultivé ravagé de nuit par le troupeau d’autrui.',
+          'Des djinns travaillaient sous mes ordres pour ériger des sanctuaires, de grands bassins et des marmites ancrées au sol.',
+          'Ma mort ne fut découverte par les djinns que lorsqu’une bête de la terre rongea le bâton sur lequel je m’appuyais.'
+        ]
+      },
+      {
+        id: 8,
+        category: 'prophetes',
+        answer: 'Ayoub (Job) عليه السلام',
+        clues: [
+          'Le Coran me décrit comme un serviteur excellent qui ne cessait de revenir repentant vers son Seigneur malgré l’adversité.',
+          'Seule mon épouse fidèle est demeurée à mes côtés pour me servir lorsque tous m’eurent abandonné durant mon affliction.',
+          'J’ai imploré Allah en disant : « Le mal m’a touché, et Tu es le Plus Miséricordieux des miséricordieux », puis une source fraîche m’a guéri.'
+        ]
+      },
+      {
+        id: 9,
+        category: 'prophetes',
+        answer: 'Younous (Jonas) عليه السلام',
+        clues: [
+          'Je suis le seul prophète dont le peuple entier, comptant plus de cent mille âmes, a cru avant l’arrivée du châtiment et fut épargné.',
+          'J’ai embarqué sur un navire surchargé où l’on procéda à un tirage au sort qui me désigna pour être jeté à la mer.',
+          'Après ma délivrance des profondeurs marines, Allah fit pousser au-dessus de moi un plant de courge (Yaqtin).'
+        ]
+      },
+      {
+        id: 10,
+        category: 'prophetes',
+        answer: 'Issa (Jésus) عليه السلام',
+        clues: [
+          'Ma grand-mère m’avait voué avant même ma naissance au service exclusif du Temple sacré.',
+          'Je façonnais avec de l’argile la silhouette d’un oiseau dans laquelle je soufflais, et elle devenait vivante par la permission d’Allah.',
+          'Mes disciples (Al-Hawariyyun) m’ont demandé qu’une table garnie (Al-Ma’ida) descende du ciel.'
+        ]
+      },
+      {
+        id: 11,
+        category: 'prophetes',
+        answer: 'Yahya (Jean-Baptiste) عليه السلام',
+        clues: [
+          'Allah m’a donné un prénom qui n’avait jamais été attribué à personne avant moi.',
+          'Il m’a été ordonné dès mon plus jeune âge : « Tiens le Livre avec force », et j’ai reçu la sagesse étant enfant.',
+          'J’étais chaste, pieux envers mes parents et j’ai attesté la véracité de la Parole venue d’Allah (Issa).'
+        ]
+      },
+      {
+        id: 12,
+        category: 'prophetes',
+        answer: 'Zakariya (Zacharie) عليه السلام',
+        clues: [
+          'J’exerçais le métier de charpentier et j’ai eu la charge de veiller sur l’éducation de Maryam dans le sanctuaire.',
+          'Chaque fois que j’entrais dans son oratoire, je trouvais auprès d’elle des fruits hors saison.',
+          'Mes os s’étant affaiblis et ma tête s’étant couverte de cheveux blancs, j’ai demandé un héritier et reçus pour signe trois nuits de silence.'
+        ]
+      },
+      {
+        id: 13,
+        category: 'prophetes',
+        answer: 'Ismaïl (Ismaël) عليه السلام',
+        clues: [
+          'Mon père m’a laissé avec ma mère dans une vallée aride sans culture auprès de la Maison Sacrée.',
+          'Le Coran loue ma fidélité à mes promesses (Sadiq al-Wa’d) et mon assiduité à ordonner la prière et l’aumône à ma famille.',
+          'J’ai tendu les pierres à mon père Ibrahim pour élever les assises de la Kaaba.'
+        ]
+      },
+      {
+        id: 14,
+        category: 'prophetes',
+        answer: 'Ishaq (Isaac) عليه السلام',
+        clues: [
+          'Des messagers célestes en route vers la cité de Lout ont annoncé ma venue alors qu’ils refusaient de toucher au veau rôti servi par mon père.',
+          'Ma mère a ri d’étonnement à l’annonce de ma naissance, s’exclamant qu’elle et mon père étaient fort âgés.',
+          'Je suis le second fils d’Ibrahim et le père du prophète Ya’qoub.'
+        ]
+      },
+      {
+        id: 15,
+        category: 'prophetes',
+        answer: 'Ya’qoub (Jacob) عليه السلام',
+        clues: [
+          'Sur mon lit de mort, j’ai réuni mes fils pour leur demander : « Qu’adorerez-vous après moi ? ».',
+          'J’avais recommandé à mes fils de ne pas entrer tous par une même porte dans la capitale égyptienne afin d’éviter le mauvais œil.',
+          'Mon nom d’honneur est Israël et mes yeux ont blanchi de chagrin après l’éloignement de mon fils Youssouf.'
+        ]
+      },
+      {
+        id: 16,
+        category: 'prophetes',
+        answer: 'Houd عليه السلام',
+        clues: [
+          'Mon peuple édifiait sur chaque colline des monuments démesurés par pur orgueil et frappait avec tyrannie.',
+          'Ils me traitèrent de sot et de menteur lorsque je les exhortai à demander pardon pour recevoir des pluies abondantes.',
+          'Un nuage sombre qu’ils prirent pour de la pluie apporta sur la région d’Al-Ahqaf un vent destructeur durant sept nuits et huit jours.'
+        ]
+      },
+      {
+        id: 17,
+        category: 'prophetes',
+        answer: 'Salih عليه السلام',
+        clues: [
+          'Neuf meneurs corrompus dans ma cité complotèrent sous serment d’attaquer ma famille de nuit.',
+          'Mon peuple d’Al-Hijr creusait avec habileté des palais somptueux à même les parois rocheuses des montagnes.',
+          'Le signe probant de ma mission fut une chamelle miraculeuse dont le partage de l’eau fut violé par les rebelles.'
+        ]
+      },
+      {
+        id: 18,
+        category: 'prophetes',
+        answer: 'Chou’ayb عليه السلام',
+        clues: [
+          'Les notables de ma cité se moquaient de moi en demandant si mes prières m’ordonnaient de délaisser les divinités de leurs ancêtres et la libre gestion de leurs biens.',
+          'J’ai exhorté les gens d’Al-Ayka et de Madyan à ne pas léser les gens dans la pesée et la mesure.',
+          'Surnommé « Khatib al-Anbiya » (l’Orateur des prophètes), mon peuple périt lors du châtiment du jour de l’Ombre.'
+        ]
+      },
+      {
+        id: 19,
+        category: 'prophetes',
+        answer: 'Lout (Loth) عليه السلام',
+        clues: [
+          'J’ai cru au message d’Ibrahim dès le début et j’ai émigré avec lui avant d’être envoyé vers les cités de Sodome et Gomorrhe.',
+          'Des anges sous l’apparence de beaux jeunes gens me rendirent visite, et les habitants pervers de la ville assiégèrent ma demeure.',
+          'Allah m’ordonna de quitter la ville de nuit avec ma famille sans me retourner, à l’exception de mon épouse qui périt.'
+        ]
+      },
+      {
+        id: 20,
+        category: 'prophetes',
+        answer: 'Idris (Hénoch) عليه السلام',
+        clues: [
+          'Je suis le premier être humain à avoir écrit avec le calame (la plume) et à avoir cousu des vêtements.',
+          'Le Prophète ﷺ m’a rencontré au quatrième ciel lors de son Ascension nocturne (Al-Mi’raj).',
+          'Le Coran témoigne dans la sourate Maryam que j’étais un homme véridique et qu’Allah m’a élevé à un haut rang.'
+        ]
+      },
+
+      // ==================== LES ANGES (10) ====================
+      {
+        id: 21,
+        category: 'anges',
+        answer: 'Jibril (Gabriel) عليه السلام',
+        clues: [
+          'Je me suis tenu à l’horizon suprême puis me suis approché à la distance de deux arcs ou moins encore pour transmettre la Révélation.',
+          'Dans un célèbre hadith, je suis apparu aux Compagnons vêtu d’habits d’une blancheur éclatante et aux cheveux d’un noir intense sans trace de voyage.',
+          'Le Coran me désigne sous les titres de « Ruh al-Qudus » et « Ar-Ruh al-Amine ».'
+        ]
+      },
+      {
+        id: 22,
+        category: 'anges',
+        answer: 'Mikail (Michaël) عليه السلام',
+        clues: [
+          'Le Prophète ﷺ a mentionné que je n’ai jamais ri depuis que le Feu de l’Enfer a été créé.',
+          'J’ai des auxiliaires angéliques qui exécutent mes ordres pour diriger les nuages, la pluie et la croissance des plantes.',
+          'Je suis l’un des trois grands anges cités par le Prophète ﷺ dans son invocation d’ouverture de la prière nocturne.'
+        ]
+      },
+      {
+        id: 23,
+        category: 'anges',
+        answer: 'Israfil عليه السلام',
+        clues: [
+          'Depuis le jour où j’ai été chargé de ma mission, mes yeux ne se sont jamais détournés en direction du Trône divin.',
+          'Mon front est déjà posé contre l’embouchure de l’instrument céleste, l’oreille attentive à l’ordre imminent.',
+          'Je soufflerai dans la Trompe (As-Sour) le souffle de l’évanouissement universel puis celui de la Résurrection.'
+        ]
+      },
+      {
+        id: 24,
+        category: 'anges',
+        answer: 'Malak al-Mawt (L’Ange de la Mort)',
+        clues: [
+          'J’inspecte quotidiennement le visage de chaque serviteur et je connais le lieu exact où son terme s’achèvera.',
+          'La sourate As-Sajda précise que je suis délégué spécialement pour recueillir les âmes avant qu’elles ne soient ramenées vers leur Seigneur.',
+          'Je retire l’âme du croyant avec douceur comme une goutte d’eau s’écoule d’une outre, et celle du mécréant avec rigueur.'
+        ]
+      },
+      {
+        id: 25,
+        category: 'anges',
+        answer: 'Malik عليه السلام',
+        clues: [
+          'Le Prophète ﷺ m’a aperçu durant le voyage nocturne avec un visage grave et austère dépourvu de tout sourire.',
+          'Je commande aux dix-neuf anges gardiens sévères et inflexibles appelés « Az-Zabaniyah ».',
+          'Dans la sourate Az-Zukhruf, les damnés m’imploreront afin que leur Seigneur mette fin à leur existence, et je leur répondrai qu’ils y demeureront.'
+        ]
+      },
+      {
+        id: 26,
+        category: 'anges',
+        answer: 'Ridwan عليه السلام',
+        clues: [
+          'Mon nom arabe signifie littéralement la satisfaction et l’agrément divin.',
+          'Je veille sur les huit portes immenses d’une demeure dont la largeur d’un battant équivaut à quarante années de marche.',
+          'Je suis le gardien en chef du Paradis (Al-Jannah).'
+        ]
+      },
+      {
+        id: 27,
+        category: 'anges',
+        answer: 'Munkar et Nakir عليهما السلام',
+        clues: [
+          'Nous intervenons dès que le défunt entend le bruit des sandales de ses proches qui s’éloignent du cimetière.',
+          'Nous faisons asseoir la personne dans sa tombe pour l’interroger sur sa foi, son Livre et son Messager.',
+          'Notre couleur est décrite dans la Sunna comme noire tirant sur le bleu et notre voix ressemble au grondement du tonnerre.'
+        ]
+      },
+      {
+        id: 28,
+        category: 'anges',
+        answer: 'Kiraman Katibin (Les Nobles Scribes)',
+        clues: [
+          'Nous nous relayons auprès de vous en deux équipes, à la prière de l’aube (Fajr) et à celle de l’après-midi (‘Asr).',
+          'Celui de gauche attend six heures avant d’inscrire une mauvaise action afin de laisser au serviteur le temps de se repentir.',
+          'La sourate Al-Infitar nous nomme « de nobles scribes qui savent tout ce que vous faites ».'
+        ]
+      },
+      {
+        id: 29,
+        category: 'anges',
+        answer: 'Hamalat al-’Arsh (Les Porteurs du Trône)',
+        clues: [
+          'Nous sommes actuellement au nombre de quatre, et au Jour de la Résurrection nous serons huit.',
+          'La distance entre le lobe de l’oreille et l’épaule de l’un d’entre nous équivaut à sept cents ans de trajet.',
+          'La sourate Ghafir rapporte que nous glorifions Allah et implorons Son pardon en faveur des croyants repentants.'
+        ]
+      },
+      {
+        id: 30,
+        category: 'anges',
+        answer: 'Harout et Marout عليهما السلام',
+        clues: [
+          'Nous sommes descendus à Babylone comme une épreuve pour les hommes.',
+          'Nous n’enseignions rien à personne sans l’avertir au préalable : « Nous ne sommes qu’une tentation, ne deviens donc pas mécréant ».',
+          'Nos noms sont cités au verset 102 de la sourate Al-Baqara à propos de la magie que les démons attribuaient à tort à Souleyman.'
+        ]
+      },
+
+      // ==================== LES NOMS D'ALLAH (15) ====================
+      {
+        id: 31,
+        category: 'noms_allah',
+        answer: 'Ar-Rahman (الرحمن - Le Tout-Miséricordieux)',
+        clues: [
+          'Ce Nom figure dans la formule d’ouverture de chaque sourate du Coran à l’exception de la sourate At-Tawbah.',
+          'Il désigne l’immensité de la miséricorde qui englobe aussi bien le croyant que le négateur dans la vie présente.',
+          'Une sourate entière porte ce Nom et commence par : « Le Tout-Miséricordieux a enseigné le Coran ».'
+        ]
+      },
+      {
+        id: 32,
+        category: 'noms_allah',
+        answer: 'Al-Ghafour (الغفور - Le Tout-Pardonneur)',
+        clues: [
+          'Sa racine linguistique renvoie à l’idée de recouvrir, dissimuler et protéger contre les conséquences d’une faute.',
+          'Il est cité plus de quatre-vingt-dix fois dans le Coran, souvent accompagné du Nom Ar-Rahim ou Al-Halim.',
+          'Il signifie Celui qui efface les péchés répétés du serviteur et ne les dévoile pas au Jour du Jugement.'
+        ]
+      },
+      {
+        id: 33,
+        category: 'noms_allah',
+        answer: 'Ar-Razzaq (الرزاق - Le Grand Pourvoyeur)',
+        clues: [
+          'Ce Nom garantit aussi bien la subsistance matérielle (nourriture, santé) que spirituelle (foi, science bénéfique).',
+          'Il apparaît sous cette forme intensive une seule fois dans le Coran, dans la sourate Adh-Dhariyat (verset 58).',
+          'Il est associé dans ce verset à « Dhou al-Quwwati al-Matin » (Le Détenteur de la force, l’Inébranlable).'
+        ]
+      },
+      {
+        id: 34,
+        category: 'noms_allah',
+        answer: 'Al-Hakim (الحكيم - Le Sage)',
+        clues: [
+          'Ce Nom implique la perfection dans la création universelle et la justesse absolue dans la législation révélée.',
+          'Il signifie Celui qui place chaque événement, chaque épreuve et chaque commandement à sa place exacte.',
+          'Il est associé plus de quarante fois dans le Coran au Nom « Al-’Aziz » (Le Tout-Puissant).'
+        ]
+      },
+      {
+        id: 35,
+        category: 'noms_allah',
+        answer: 'As-Samad (الصمد - Le Soutien Universel)',
+        clues: [
+          'Les exégètes des Salaf l’ont défini comme « Le Maître parfait dans sa souveraineté » et « Celui qui n’a ni creux ni besoin de nourriture ».',
+          'Toutes les créatures se dirigent vers Lui dans leurs détresses et leurs nécessités, tandis qu’Il se passe de tout.',
+          'Ce Nom n’apparaît qu’une unique fois dans le Coran, au deuxième verset de la sourate Al-Ikhlas.'
+        ]
+      },
+      {
+        id: 36,
+        category: 'noms_allah',
+        answer: 'Al-Quddous (القدوس - Le Pur / Le Très-Saint)',
+        clues: [
+          'Ce Nom nie formellement tout défaut, toute faiblesse, toute ressemblance ou tout associé attribué au Créateur.',
+          'Dans ses inclinaisons et prosternations, le Prophète ﷺ répétait : « Soubbouhoun Qouddous, Rabboul-Mala’ikati war-Rouh ».',
+          'Il suit immédiatement le Nom « Al-Malik » (Le Souverain) dans les sourates Al-Hashr et Al-Jumu’a.'
+        ]
+      },
+      {
+        id: 37,
+        category: 'noms_allah',
+        answer: 'Al-Jabbar (الجبار - Le Contraignant / Celui qui panse les cœurs)',
+        clues: [
+          'Ce Nom porte un double sens magnifique : la toute-puissance irrésistible face aux tyrans, et la douceur qui répare les cœurs brisés.',
+          'Dans l’invocation entre les deux prosternations, le croyant dit : « Allahumma ighfir li, warhamni, wajburni... ».',
+          'Il est cité dans la sourate Al-Hashr juste après Al-’Aziz et avant Al-Mutakabbir.'
+        ]
+      },
+      {
+        id: 38,
+        category: 'noms_allah',
+        answer: 'Al-Latif (اللطيف - Le Subtil / Le Bienveillant)',
+        clues: [
+          'Le prophète Youssouf l’invoqua à la fin de son récit en disant : « Mon Seigneur est plein de douceur pour ce qu’Il veut ».',
+          'Il désigne Celui dont la science pénètre les secrets les plus imperceptibles et qui achemine le bien par des voies insoupçonnées.',
+          'La sourate Al-Mulk affirme : « Ne connaît-Il pas ce qu’Il a créé, alors que c’est Lui le Subtil, le Parfaitement Connaisseur ? ».'
+        ]
+      },
+      {
+        id: 39,
+        category: 'noms_allah',
+        answer: 'Al-Wadoud (الودود - Le Tout-Aimant)',
+        clues: [
+          'Ce Nom désigne un amour pur, actif et constant qui se manifeste par la bienfaisance envers les serviteurs pieux.',
+          'Le prophète Chou’ayb l’a invoqué dans la sourate Houd : « Implorez le pardon de votre Seigneur et repentez-vous, car mon Seigneur est Miséricordieux et Tout-Aimant ».',
+          'Il est associé au Nom « Al-Ghafour » dans la sourate Al-Bourouj (verset 14).'
+        ]
+      },
+      {
+        id: 40,
+        category: 'noms_allah',
+        answer: 'Al-Qahhar (القهار - Le Dominateur Suprême)',
+        clues: [
+          'Devant la majesté de ce Nom, les nuques des orgueilleux et des monarques de ce monde s’abaissent avec humilité.',
+          'Au Jour du Jugement, lorsque toute créature aura péri, Allah proclamera : « À qui appartient la royauté aujourd’hui ? À Allah, l’Unique, le Dominateur Suprême ».',
+          'Il est systématiquement associé au Nom « Al-Wahid » (L’Unique) dans le Coran.'
+        ]
+      },
+      {
+        id: 41,
+        category: 'noms_allah',
+        answer: 'Al-Wakil (الوكيل - Le Garant / Le Gérant)',
+        clues: [
+          'Ibrahim dans le feu et les Compagnons à Hamra al-Asad prononcèrent la formule : « HasbunAllahu wa ni’ma al-Wakil ».',
+          'Il signifie Celui à qui l’on confie l’ensemble de ses affaires en toute sérénité, sachant qu’Il gère tout à la perfection.',
+          'Il apparaît dans la sourate Al-Imran (v. 173) : « Allah nous suffit, Il est notre meilleur Garant ».'
+        ]
+      },
+      {
+        id: 42,
+        category: 'noms_allah',
+        answer: 'Ash-Shakur (الشكور - Le Très-Reconnaissant)',
+        clues: [
+          'Ce Nom signifie qu’Allah récompense abondamment la moindre œuvre sincère et pardonne les manquements.',
+          'C’est par cet attribut divin qu’une femme fut pardonnée pour avoir abreuvé un chien assoiffé.',
+          'Il est associé au Nom « Al-Ghafour » dans les sourates Fatir et Ash-Shura.'
+        ]
+      },
+      {
+        id: 43,
+        category: 'noms_allah',
+        answer: 'Al-Muqit (المقيت - Le Gardien / Celui qui nourrit et veille)',
+        clues: [
+          'Ce Nom désigne Celui qui attribue à chaque être vivant sa part exacte d’énergie et de subsistance et qui témoigne de tout.',
+          'Il n’apparaît qu’une seule fois dans le Coran, au verset 85 de la sourate An-Nisa’.',
+          'Le verset conclut : « Et Allah est sur toute chose Puissant et Vigilant (Muqita) ».'
+        ]
+      },
+      {
+        id: 44,
+        category: 'noms_allah',
+        answer: 'Al-Hasib (الحسيب - Celui qui suffit / Le Comptable)',
+        clues: [
+          'Ce Nom réunit deux significations : Celui qui suffit amplement à Ses serviteurs et Celui qui tiendra un compte exact de chaque atome d’œuvre.',
+          'Il est cité dans la sourate An-Nisa’ (v. 6 et 86) ainsi que dans la sourate Al-Ahzab (v. 39).',
+          'Il partage sa racine avec le mot « Hisab » (le Règlement des comptes).'
+        ]
+      },
+      {
+        id: 45,
+        category: 'noms_allah',
+        answer: 'Al-Barr (البر - Le Bienfaisant / La Source de toute bonté)',
+        clues: [
+          'Ce Nom exprime l’étendue infinie de la bonté, de la générosité et de la douceur d’Allah envers Ses créatures.',
+          'Les habitants du Paradis L’invoqueront par ce Nom en se remémorant leurs prières d’ici-bas.',
+          'Il est cité dans la sourate At-Tour (v. 28) : « Certes, nous L’invoquions auparavant ; c’est Lui le Bienfaisant, le Très-Miséricordieux ».'
+        ]
+      },
+
+      // ==================== COMPAGNONS - SAHABA (20) ====================
+      {
+        id: 46,
+        category: 'sahaba',
+        answer: 'Abou Bakr As-Siddiq رضي الله عنه',
+        clues: [
+          'Mon véritable prénom était Abdullah ibn Abi Quhafa, et le Prophète ﷺ m’a surnommé « Al-’Atiq » (l’affranchi du Feu).',
+          'J’ai récité le Coran dans ma cour à La Mecque avec une telle émotion que les femmes et enfants des polythéistes s’attroupaient pour m’écouter pleurer.',
+          'Premier Calife de l’Islam, j’ai ordonné la première compilation du Coran sur des feuillets après la bataille d’Al-Yamama.'
+        ]
+      },
+      {
+        id: 47,
+        category: 'sahaba',
+        answer: 'Omar ibn Al-Khattab رضي الله عنه',
+        clues: [
+          'Ma conversion eut lieu après que j’eus lu le début de la sourate Ta-Ha sur un parchemin chez ma sœur Fatima.',
+          'Sous mon califat, les clés de Jérusalem (Al-Quds) me furent remises en personne sans effusion de sang.',
+          'Surnommé « Al-Farouq », j’ai institué le calendrier hégirien et fus martyrisé pendant la prière de l’aube.'
+        ]
+      },
+      {
+        id: 48,
+        category: 'sahaba',
+        answer: 'Ousmane ibn Affan رضي الله عنه',
+        clues: [
+          'J’ai acheté le puits de Rouma à Médine pour le mettre gratuitement à la disposition de tous les musulmans.',
+          'J’ai équipé à mes frais l’armée de la difficulté (Jaysh al-’Usrah) lors de l’expédition de Tabouk.',
+          'Surnommé « Dhou al-Nourain », j’ai unifié les copies officielles du Coran durant mon califat.'
+        ]
+      },
+      {
+        id: 49,
+        category: 'sahaba',
+        answer: 'Ali ibn Abi Talib رضي الله عنه',
+        clues: [
+          'Le Prophète ﷺ m’a confié l’étendard lors de la prise de Khaybar en annonçant que la victoire viendrait par mes mains.',
+          'J’ai été élevé dès l’enfance sous le toit même du Prophète ﷺ et je suis le premier enfant à avoir embrassé l’Islam.',
+          'Surnommé « Abou Tourab », je suis le quatrième Calife bien-guidé et le père d’Al-Hasan et Al-Husayn.'
+        ]
+      },
+      {
+        id: 50,
+        category: 'sahaba',
+        answer: 'Bilal ibn Rabah رضي الله عنه',
+        clues: [
+          'Le Prophète ﷺ entendit le bruit de mes sandales devant lui au Paradis en raison de ma constance à prier deux rak’ats après chaque ablution.',
+          'Le jour de la conquête de La Mecque, je suis monté sur le toit de la Kaaba pour lancer l’appel à la prière.',
+          'Affranchi par Abou Bakr après avoir été torturé par Oumayya ibn Khalaf, je suis le premier Muezzin de l’Islam.'
+        ]
+      },
+      {
+        id: 51,
+        category: 'sahaba',
+        answer: 'Khalid ibn Al-Walid رضي الله عنه',
+        clues: [
+          'À la bataille de Mu’tah, neuf épées se brisèrent dans ma main avant que je ne réussisse à sauver l’armée musulmane.',
+          'Sur mon lit de mort, je regrettais de m’éteindre dans un lit alors que mon corps portait plus de quatre-vingts cicatrices de combat.',
+          'Surnommé « Sayf Allah al-Masloul » (L’Épée dégainée d’Allah), je suis demeuré invaincu sur tous les champs de bataille.'
+        ]
+      },
+      {
+        id: 52,
+        category: 'sahaba',
+        answer: 'Aïcha bint Abi Bakr رضي الله عنها',
+        clues: [
+          'Les plus grands Compagnons venaient me consulter dès qu’une question complexe de jurisprudence ou d’héritage leur échappait.',
+          'Allah a révélé mon innocence du haut des sept cieux dans dix versets de la sourate An-Nour.',
+          'Surnommée « As-Siddiqa bint As-Siddiq », j’ai transmis plus de deux mille deux cents hadiths du Prophète ﷺ.'
+        ]
+      },
+      {
+        id: 53,
+        category: 'sahaba',
+        answer: 'Khadija bint Khouwaylid رضي الله عنها',
+        clues: [
+          'J’ai mené le Prophète ﷺ auprès de mon cousin Waraqah ibn Nawfal afin qu’il lui explique la nature de la révélation.',
+          'Durant trois années difficiles de boycott économique dans le ravin d’Abou Talib, j’ai partagé toutes les privations aux côtés des musulmans.',
+          'Première épouse du Prophète ﷺ et mère de ses enfants, l’ange Jibril m’a transmis le Salam d’Allah.'
+        ]
+      },
+      {
+        id: 54,
+        category: 'sahaba',
+        answer: 'Salman Al-Farisi رضي الله عنه',
+        clues: [
+          'Avant de rencontrer le Prophète ﷺ à Qouba, j’ai servi successivement plusieurs moines chrétiens à Mossoul, Nisibe et Ammouria.',
+          'J’ai reconnu les trois signes de la prophétie : l’acceptation du cadeau, le refus de l’aumône et le sceau entre les épaules.',
+          'Originaire d’Ispahan, j’ai proposé l’idée stratégique de creuser le fossé (Al-Khandaq) autour de Médine.'
+        ]
+      },
+      {
+        id: 55,
+        category: 'sahaba',
+        answer: 'Abou Hourayra رضي الله عنه',
+        clues: [
+          'Originaire de la tribu yéménite de Daws, mon nom avant l’Islam était Abd Shams, puis le Prophète ﷺ m’a nommé Abd Ar-Rahman.',
+          'Le Prophète ﷺ a étendu mon manteau pendant qu’il parlait, puis je l’ai serré contre ma poitrine et n’ai plus jamais rien oublié.',
+          'Surnommé « le père du petit chat », je suis le premier rapporteur de hadiths de toute l’histoire de l’Islam.'
+        ]
+      },
+      {
+        id: 56,
+        category: 'sahaba',
+        answer: 'Abdullah ibn Abbas رضي الله عنهما',
+        clues: [
+          'Durant mon enfance, j’ai passé une nuit chez ma tante Maymouna pour observer avec précision la prière nocturne du Prophète ﷺ.',
+          'Je me tenais à la porte des anciens Compagnons dans la chaleur pour recueillir les hadiths avec humilité.',
+          'Surnommé « Hibr al-Ummah » et « Tarjuman al-Qur’an », le Prophète ﷺ a invoqué Allah pour que je maîtrise l’exégèse.'
+        ]
+      },
+      {
+        id: 57,
+        category: 'sahaba',
+        answer: 'Abdullah ibn Mas’oud رضي الله عنه',
+        clues: [
+          'Le Prophète ﷺ m’a dit : « Demande ce que tu veux, il te sera accordé » après m’avoir entendu réciter le Coran la nuit.',
+          'Il a recommandé aux musulmans de prendre le Coran auprès de quatre personnes en me citant en tout premier.',
+          'Premier homme à avoir récité publiquement le Coran à la Kaaba, j’ai fondé l’école juridique de Koufa.'
+        ]
+      },
+      {
+        id: 58,
+        category: 'sahaba',
+        answer: 'Abou Oubayda ibn Al-Jarrah رضي الله عنه',
+        clues: [
+          'Lorsque les chrétiens de Najran demandèrent un juge impartial, le Prophète ﷺ m’envoya en disant que j’étais l’homme de confiance de cette communauté.',
+          'J’ai commandé les armées musulmanes lors de la conquête de Damas et de la Grande Syrie (Ash-Sham).',
+          'Surnommé « Amin al-Ummah », je fais partie des dix Compagnons promis au Paradis.'
+        ]
+      },
+      {
+        id: 59,
+        category: 'sahaba',
+        answer: 'Sa’d ibn Abi Waqqas رضي الله عنه',
+        clues: [
+          'Ma mère menaça de faire une grève de la faim jusqu’à la mort si je n’abandonnais pas l’Islam, ce qui donna lieu à la révélation d’un verset sur la piété filiale.',
+          'Le Prophète ﷺ avait invoqué Allah afin que chacune de mes flèches atteigne sa cible et que mes invocations soient exaucées.',
+          'Commandant victorieux de la bataille d’Al-Qadissiyya, je suis l’oncle maternel du Prophète ﷺ.'
+        ]
+      },
+      {
+        id: 60,
+        category: 'sahaba',
+        answer: 'Talha ibn Oubaydillah رضي الله عنه',
+        clues: [
+          'Ma main droite fut paralysée à vie après avoir arrêté les coups d’épée destinés au Prophète ﷺ lors de la bataille d’Uhud.',
+          'Le Prophète ﷺ m’a surnommé « Talha le Généreux » (Talha al-Khayr) pour mes largesses envers les pauvres de Médine.',
+          'Je fais partie des dix Compagnons promis au Paradis et fus surnommé « le Martyr vivant ».'
+        ]
+      },
+      {
+        id: 61,
+        category: 'sahaba',
+        answer: 'Az-Zoubayr ibn Al-Awwam رضي الله عنه',
+        clues: [
+          'Mon oncle me suspendait au-dessus d’une natte enflammée pour me contraindre à abjurer ma foi à La Mecque.',
+          'Lors de la bataille du Fossé, j’ai accompli seul plusieurs missions de reconnaissance périlleuses pour le Prophète ﷺ.',
+          'Fils de Safiyya (tante du Prophète ﷺ), le Messager d’Allah m’a décerné le titre exclusif d’« Apôtre (Hawari) du Prophète ».'
+        ]
+      },
+      {
+        id: 62,
+        category: 'sahaba',
+        answer: 'Mou’adh ibn Jabal رضي الله عنه',
+        clues: [
+          'Au Jour de la Résurrection, je marcherai d’un pas d’avance devant tous les savants de la communauté.',
+          'Le Prophète ﷺ m’a enseigné une invocation à ne jamais délaisser à la fin de chaque prière : « Allahumma a’inni ‘ala dhikrika... ».',
+          'Envoyé comme gouverneur et enseignant au Yémen, je suis le Compagnon le plus savant sur le licite et l’illicite.'
+        ]
+      },
+      {
+        id: 63,
+        category: 'sahaba',
+        answer: 'Ammar ibn Yasir رضي الله عنهما',
+        clues: [
+          'Mes parents comptent parmi les tout premiers martyrs de l’Islam, et le Prophète ﷺ nous exhortait à la patience en nous promettant le Paradis.',
+          'Un verset de la sourate An-Nahl fut révélé à mon sujet pour excuser celui qui prononce une parole sous la contrainte alors que son cœur est serein dans la foi.',
+          'Le Prophète ﷺ avait prédit que je serais tué par le groupe rebelle (Al-Fi’ah al-Baghiyah).'
+        ]
+      },
+      {
+        id: 64,
+        category: 'sahaba',
+        answer: 'Mus’ab ibn Umayr رضي الله عنه',
+        clues: [
+          'Avant l’Islam, j’étais le jeune homme le plus élégant et le plus choyé de La Mecque, mais j’ai renoncé à tout par amour pour Allah.',
+          'Je suis le tout premier ambassadeur de l’Islam, envoyé à Médine après le premier serment d’Al-’Aqaba pour enseigner le Coran.',
+          'Martyrisé à Uhud en portant l’étendard des Muhajirun, mon linceul était si court qu’il ne couvrait pas à la fois ma tête et mes pieds.'
+        ]
+      },
+      {
+        id: 65,
+        category: 'sahaba',
+        answer: 'Zayd ibn Haritha رضي الله عنه',
+        clues: [
+          'Lorsque mon père vint me racheter à La Mecque, j’ai préféré demeurer auprès du Prophète ﷺ plutôt que de repartir avec ma famille.',
+          'Je suis le seul Compagnon dont le prénom est mentionné explicitement dans le Saint Coran (Sourate Al-Ahzab, verset 37).',
+          'Surnommé « Hibbu Rasulillah » (le bien-aimé du Messager d’Allah), je suis tombé en martyr en commandant l’armée à Mu’tah.'
+        ]
+      },
+
+      // ==================== SAVANTS DES 3 PREMIÈRES GÉNÉRATIONS - SALAF (15) ====================
+      {
+        id: 66,
+        category: 'savants',
+        answer: 'L’Imam Abou Hanifa (الإمام أبو حنيفة)',
+        clues: [
+          'J’ai refusé avec fermeté la fonction de grand juge (Qadi) sous le califat omeyyade puis abbasside, ce qui me valut d’être emprisonné.',
+          'J’ai étudié durant dix-huit années auprès de mon maître Hammad ibn Abi Sulayman à Koufa.',
+          'Né en l’an 80 de l’Hégire, je suis le fondateur de l’école juridique hanafite.'
+        ]
+      },
+      {
+        id: 67,
+        category: 'savants',
+        answer: 'L’Imam Malik ibn Anas (الإمام مالك)',
+        clues: [
+          'J’ai consacré quarante années à rédiger, trier et épurer mon ouvrage majeur avant de le présenter aux savants de Médine.',
+          'La chaîne de transmission « Malik d’après Nafi’ d’après Ibn Omar » est qualifiée par les spécialistes de « Chaîne d’Or ».',
+          'Auteur d’« Al-Muwatta », je suis l’Imam de Dar al-Hijrah (Médine).'
+        ]
+      },
+      {
+        id: 68,
+        category: 'savants',
+        answer: 'L’Imam Ash-Shafi’i (الإمام الشافعي)',
+        clues: [
+          'Né à Gaza en l’an 150 H (année du décès d’Abou Hanifa), j’ai mémorisé le Coran à sept ans et Al-Muwatta à dix ans.',
+          'J’ai vécu parmi la tribu bédouine des Banu Hudhayl pour maîtriser la pureté de la langue arabe.',
+          'Auteur d’« Ar-Risala » et d’« Al-Oumm », je suis le fondateur des fondements du droit (Ousoul al-Fiqh).'
+        ]
+      },
+      {
+        id: 69,
+        category: 'savants',
+        answer: 'L’Imam Ahmad ibn Hanbal (الإمام أحمد)',
+        clues: [
+          'J’ai parcouru à pied le Hedjaz, le Yémen, la Syrie et l’Irak pour collecter les traditions prophétiques.',
+          'Fouetté et emprisonné durant vingt-huit mois sous trois califes successifs, je n’ai jamais cédé sur la nature incréée du Coran.',
+          'Compilateur du célèbre « Al-Musnad », je suis le fondateur de l’école hanbalite.'
+        ]
+      },
+      {
+        id: 70,
+        category: 'savants',
+        answer: 'L’Imam Al-Bukhari (الإمام البخاري)',
+        clues: [
+          'Devenu aveugle dans mon enfance, j’ai recouvré la vue grâce aux invocations ferventes de ma mère.',
+          'J’ai sélectionné les 7 275 hadiths (avec répétitions) de mon recueil parmi plus de six cent mille traditions mémorisées.',
+          'Né à Boukhara en 194 H, mon œuvre « Al-Jami’ as-Sahih » est le livre le plus authentique après le Coran.'
+        ]
+      },
+      {
+        id: 71,
+        category: 'savants',
+        answer: 'L’Imam Muslim (الإمام مسلم)',
+        clues: [
+          'J’ai déclaré que je n’ai consigné aucun hadith dans mon recueil sans une preuve décisive et sans l’accord de mes maîtres.',
+          'Mon ouvrage regroupe toutes les voies de transmission d’un même hadith en un seul endroit sans les disperser.',
+          'Élève fidèle d’Al-Bukhari né à Nishapur, je suis l’auteur du « Sahih Muslim ».'
+        ]
+      },
+      {
+        id: 72,
+        category: 'savants',
+        answer: 'Al-Hasan Al-Basri (الحسن البصري)',
+        clues: [
+          'Oumm Salama, Mère des croyants, m’allaitait parfois dans mon enfance lorsque ma mère Khayra était occupée.',
+          'Qatadah a dit de moi : « Je n’ai jamais rencontré un homme plus semblable aux Compagnons du Prophète ﷺ que lui ».',
+          'Figure majeure des Tabi’in à Bassora, mes sermons sur la piété et le détachement du bas-monde ont marqué des générations.'
+        ]
+      },
+      {
+        id: 73,
+        category: 'savants',
+        answer: 'Sa’id ibn Al-Musayyib (سعيد بن المسيب)',
+        clues: [
+          'J’ai refusé la main du prince héritier omeyyade pour ma fille afin de la marier à un de mes étudiants pauvres et pieux.',
+          'J’ai accompli le pèlerinage quarante fois et je connaissais mieux que quiconque les jugements d’Omar ibn Al-Khattab.',
+          'Chef des sept juristes (Fuqaha) de Médine parmi les Tabi’in, je suis le gendre d’Abou Hourayra.'
+        ]
+      },
+      {
+        id: 74,
+        category: 'savants',
+        answer: 'Sufyan Ath-Thawri (سفيان الثوري)',
+        clues: [
+          'Shu’bah ibn Al-Hajjaj et Ibn Uyaynah m’ont décerné le titre prestigieux d’« Amir al-Mu’minin fil-Hadith » (Commandeur des croyants dans le Hadith).',
+          'J’ai vécu dans la clandestinité à La Mecque et Bassora pour fuir les honneurs et les charges officielles du pouvoir.',
+          'Imam éminent de Koufa au IIe siècle de l’Hégire, je suis célèbre pour ma science et mon scrupule (Wara’).'
+        ]
+      },
+      {
+        id: 75,
+        category: 'savants',
+        answer: 'Abdullah ibn Al-Mubarak (عبد الله بن المبارك)',
+        clues: [
+          'J’ai consacré ma fortune commerciale à subvenir aux besoins des savants pauvres tels que Sufyan Ath-Thawri et Al-Fudayl ibn Iyad.',
+          'Je partageais mon temps entre le commerce, la quête du hadith et la défense des frontières de l’Islam.',
+          'Savant du Khorasan et auteur du célèbre « Kitab az-Zuhd », on disait qu’il réunissait toutes les qualités de bien.'
+        ]
+      },
+      {
+        id: 76,
+        category: 'savants',
+        answer: 'Al-Awza’i (الإمام الأوزاعي)',
+        clues: [
+          'J’ai répondu à soixante-dix mille questions juridiques et mon école fut appliquée en Syrie et en Andalousie avant le malikisme.',
+          'J’ai défendu avec courage les droits des populations civiles devant le gouverneur abbasside Abdallah ibn Ali.',
+          'Né à Baalbek et établi à Beyrouth, j’étais l’Imam incontesté des gens du Sham.'
+        ]
+      },
+      {
+        id: 77,
+        category: 'savants',
+        answer: 'Al-Layth ibn Sa’d (الليث بن سعد)',
+        clues: [
+          'L’Imam Ash-Shafi’i a témoigné : « Il était plus savant en jurisprudence que Malik, mais ses élèves ne l’ont pas perpétué ».',
+          'Bien que possédant d’immenses revenus agricoles, je n’ai jamais eu à payer la Zakat car je distribuais tout aux nécessiteux avant la fin de l’année.',
+          'J’étais le grand Imam et juriste de l’Égypte contemporain de l’Imam Malik.'
+        ]
+      },
+      {
+        id: 78,
+        category: 'savants',
+        answer: 'Ata ibn Abi Rabah (عطاء بن أبي رباح)',
+        clues: [
+          'Le calife Sulayman ibn Abdil-Malik et ses fils s’asseyaient humblement devant moi pour m’interroger sur les rites du Pèlerinage.',
+          'Pendant le Hajj, un crieur proclamait officiellement : « Nul ne délivre de fatwa à La Mecque en dehors de lui ! ».',
+          'Ancien esclave affranchi élevé à La Mecque, je fus le grand mufti des Tabi’in dans la cité sacrée.'
+        ]
+      },
+      {
+        id: 79,
+        category: 'savants',
+        answer: 'Urwah ibn Az-Zubayr (عروة بن الزبير)',
+        clues: [
+          'Mon père est l’Apôtre du Prophète ﷺ, ma mère est Asma bint Abi Bakr et ma tante maternelle est Aïcha.',
+          'Lorsque ma jambe dut être amputée et que mon fils mourut la même nuit, j’ai loué Allah pour les membres et les enfants qu’Il m’avait laissés.',
+          'L’un des sept grands juristes de Médine, je suis parmi les premiers à avoir consigné par écrit la biographie du Prophète ﷺ.'
+        ]
+      },
+      {
+        id: 80,
+        category: 'savants',
+        answer: 'Omar ibn Abdil-Aziz (عمر بن عبد العزيز)',
+        clues: [
+          'Avant d’accéder au pouvoir, j’étais l’un des grands savants et gouverneurs de Médine formé par les fils des Compagnons.',
+          'Mon règne de deux ans et demi fut marqué par une telle justice que les collecteurs d’aumône ne trouvaient plus de pauvres.',
+          'Surnommé le « Cinquième Calife bien-guidé », j’ai ordonné la première collecte officielle et écrite des hadiths.'
+        ]
+      },
+
+      // ==================== INVOCATIONS MÉRITOIRES (15) ====================
+      {
+        id: 81,
+        category: 'invocations',
+        answer: 'Bismillahi, tawakkaltu ‘ala Allahi, wa la hawla wa la quwwata illa billah',
+        arabic: 'بِسْمِ اللَّهِ ، تَوَكَّلْتُ عَلَى اللَّهِ ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+        subAnswer: '« Au nom d’Allah, je place ma confiance en Allah, et il n’y a de force ni de puissance qu’en Allah. » (Invocation en sortant de la maison)',
+        clues: [
+          'Pour me prononcer, il est recommandé de franchir le seuil de la porte de sa demeure avec le pied gauche.',
+          'Lorsqu’on me récite avec conviction, il est dit au serviteur : « Te voilà guidé, protégé et mis à l’abri », et le démon s’écarte de lui.',
+          'Je commence par « Bismillahi, tawakkaltu ‘ala Allah... »'
+        ]
+      },
+      {
+        id: 82,
+        category: 'invocations',
+        answer: 'Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka...',
+        arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ ، خَلَقْتَنِي وَأَنَا عَبْدُكَ ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ...',
+        subAnswer: '« Ô Allah, Tu es mon Seigneur, il n’y a de divinité digne d’adoration que Toi, Tu m’as créé et je suis Ton serviteur... » (Sayyid al-Istighfar)',
+        clues: [
+          'Je suis une invocation complète à réciter matin et soir dans laquelle le serviteur reconnaît les bienfaits d’Allah sur lui ainsi que ses propres péchés.',
+          'Le Prophète ﷺ a affirmé que quiconque me récite avec certitude le matin et meurt avant le soir fait partie des gens du Paradis (et inversement la nuit).',
+          'Surnommée la « Maîtresse demande de pardon », je commence par « Allahumma Anta Rabbi la ilaha illa Anta... »'
+        ]
+      },
+      {
+        id: 83,
+        category: 'invocations',
+        answer: 'La ilaha illa Anta, Subhanaka inni kuntu mina z-zalimin',
+        arabic: 'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
+        subAnswer: '« Nulle divinité digne d’adoration sauf Toi ! Gloire et pureté à Toi ! J’ai été certes du nombre des injustes. » (Invocation de Younous)',
+        clues: [
+          'Je réunis trois fondements majeurs : l’attestation du Tawhid, la glorification d’Allah et la reconnaissance humble de sa propre faute.',
+          'Le Prophète ﷺ a garanti qu’aucun musulman ne m’invoque pour une affaire quelconque sans qu’Allah ne l’exauce.',
+          'Prononcée depuis les trois ténèbres par Dhu an-Nun, je commence par « La ilaha illa Anta, Subhanaka... »'
+        ]
+      },
+      {
+        id: 84,
+        category: 'invocations',
+        answer: 'Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilayka n-nushur',
+        arabic: 'اللَّهُمَّ بِكَ أَصْبَحْنَا ، وَبِكَ أَمْسَيْنَا ، وَبِكَ نَحْيَا ، وَبِكَ نَمُوتُ ، وَإِلَيْكَ النُّشُورُ',
+        subAnswer: '« Ô Allah, c’est par Toi que nous entrons dans le matin, par Toi que nous entrons dans le soir, par Toi que nous vivons, par Toi que nous mourons et c’est vers Toi que se fera la résurrection. »',
+        clues: [
+          'Je fais partie des invocations quotidiennes du matin enseignées par le Prophète ﷺ à ses Compagnons (avec une variante le soir se terminant par « al-masir »).',
+          'Je rappelle au croyant dès son lever que sa vie, sa mort et sa résurrection dépendent intégralement d’Allah.',
+          'Je commence par « Allahumma bika asbahna, wa bika amsayna... »'
+        ]
+      },
+      {
+        id: 85,
+        category: 'invocations',
+        answer: 'Bismika Allahumma amutu wa ahya',
+        arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+        subAnswer: '« C’est en Ton nom, Ô Allah, que je meurs et que je vis. » (Invocation avant de dormir)',
+        clues: [
+          'Je suis une formule courte que le Prophète ﷺ prononçait lorsqu’il s’allongeait sur son flanc droit pour la nuit.',
+          'J’assimile le sommeil à la petite mort quotidienne et place le réveil sous la protection du Nom divin.',
+          'Comportant seulement quatre mots en arabe, je commence par « Bismika Allahumma... »'
+        ]
+      },
+      {
+        id: 86,
+        category: 'invocations',
+        answer: 'Alhamdulillahil-ladhi ahyana ba’da ma amatana wa ilayhin-nushur',
+        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+        subAnswer: '« Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et c’est vers Lui que se fera la résurrection. » (Invocation au réveil)',
+        clues: [
+          'Je suis la toute première parole de gratitude que le musulman prononce en ouvrant les yeux et en s’essuyant le visage.',
+          'Je remercie Allah d’avoir restitué l’âme au corps après le sommeil et rappelle le Jour du Rassemblement.',
+          'Je commence par « Alhamdulillahil-ladhi ahyana ba’da ma amatana... »'
+        ]
+      },
+      {
+        id: 87,
+        category: 'invocations',
+        answer: 'Allahumma inni a’udhu bika mina l-khubuthi wa l-khaba’ith',
+        arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
+        subAnswer: '« Ô Allah, je cherche protection auprès de Toi contre les démons mâles et les démons femelles. » (En entrant aux toilettes)',
+        clues: [
+          'Je dois être prononcée juste avant de franchir avec le pied gauche un lieu d’aisance.',
+          'D’après la Sunna, je constitue un voile protecteur entre le regard des djinns et l’intimité du serviteur.',
+          'Je commence par « Allahumma inni a’udhu bika mina l-khubuthi... »'
+        ]
+      },
+      {
+        id: 88,
+        category: 'invocations',
+        answer: 'Ghufranak',
+        arabic: 'غُفْرَانَكَ',
+        subAnswer: '« Ton pardon (Ô Allah) ! » (Invocation en sortant des toilettes)',
+        clues: [
+          'Je suis l’invocation la plus brève de la Sunna (un seul mot) et je se prononce en avançant le pied droit.',
+          'Les savants expliquent que le serviteur demande pardon d’avoir interrompu l’évocation verbale d’Allah durant ce moment ou par gratitude pour l’élimination des impuretés.',
+          'Prononcée en quittant les lieux d’aisance, je signifie littéralement « Ton pardon ! ».'
+        ]
+      },
+      {
+        id: 89,
+        category: 'invocations',
+        answer: 'Allahumma iftah li abwaba rahmatik',
+        arabic: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
+        subAnswer: '« Ô Allah, ouvre-moi les portes de Ta miséricorde. » (En entrant à la mosquée)',
+        clues: [
+          'Je suis prononcée après avoir envoyé la prière et le salut sur le Prophète ﷺ et en avançant le pied droit.',
+          'Je demande l’accès aux bienfaits spirituels, à la sérénité et au pardon dans la Maison d’Allah.',
+          'Prononcée au seuil d’une mosquée, je commence par « Allahumma iftah li abwaba... »'
+        ]
+      },
+      {
+        id: 90,
+        category: 'invocations',
+        answer: 'Allahumma inni as’aluka min fadlik',
+        arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
+        subAnswer: '« Ô Allah, je Te demande de Ta grâce. » (En sortant de la mosquée)',
+        clues: [
+          'Je suis prononcée en franchissant la sortie avec le pied gauche afin de retourner vers les activités et la subsistance du monde.',
+          'Je fais écho au verset de la sourate Al-Jumu’a invitant à rechercher la grâce d’Allah une fois la prière accomplie.',
+          'Prononcée en quittant la mosquée, je commence par « Allahumma inni as’aluka min... »'
+        ]
+      },
+      {
+        id: 91,
+        category: 'invocations',
+        answer: 'Subhanal-ladhi sakh-khara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun',
+        arabic: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',
+        subAnswer: '« Gloire et pureté à Celui qui a mis ceci à notre service alors que nous n’étions pas capables de le dominer, et c’est vers notre Seigneur que nous retournerons. »',
+        clues: [
+          'Je suis tirée directement des versets 13 et 14 de la sourate Az-Zukhruf et précédée de « Bismillah » et trois « Alhamdulillah ».',
+          'Je suis récitée chaque fois que l’on prend place sur une monture ou à bord d’un moyen de transport.',
+          'Je commence par « Subhanal-ladhi sakh-khara lana hadha... »'
+        ]
+      },
+      {
+        id: 92,
+        category: 'invocations',
+        answer: 'Rabbi ighfir li, Rabbi ighfir li',
+        arabic: 'رَبِّ اغْفِرْ لِي ، رَبِّ اغْفِرْ لِي',
+        subAnswer: '« Seigneur, pardonne-moi ! Seigneur, pardonne-moi ! » (Entre les deux prosternations)',
+        clues: [
+          'Je suis une invocation obligatoire (Wajib selon plusieurs savants) récitée durant un court instant de station assise dans chaque unité de prière.',
+          'Je me situe précisément entre le premier Sujud et le second Sujud.',
+          'Répétée deux fois (ou complétée par warhamni, wahdini, warzuqni...), je commence par « Rabbi ighfir li... »'
+        ]
+      },
+      {
+        id: 93,
+        category: 'invocations',
+        answer: 'Allahumma a’inni ‘ala dhikrika, wa shukrika, wa husni ‘ibadatik',
+        arabic: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ ، وَشُكْرِكَ ، وَحُسْنِ عِبَادَتِكَ',
+        subAnswer: '« Ô Allah, aide-moi à T’évoquer, à Te remercier et à T’adorer de la meilleure manière. »',
+        clues: [
+          'Le Prophète ﷺ a pris la main de Mou’adh ibn Jabal en lui disant : « Par Allah, je t’aime, ne délaisse jamais cette invocation à la fin de chaque prière ».',
+          'Elle demande le secours divin sur trois piliers du cœur et des membres : le rappel, la gratitude et l’excellence dans l’adoration.',
+          'Elle commence par « Allahumma a’inni ‘ala dhikrika... »'
+        ]
+      },
+      {
+        id: 94,
+        category: 'invocations',
+        answer: 'Allahumma innaka ‘Afuwwun tuhibbul-‘afwa fa’fu ‘anni',
+        arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+        subAnswer: '« Ô Allah, Tu es Indulgent, Tu aimes effacer les fautes, alors efface mes fautes. »',
+        clues: [
+          'Aïcha رضي الله عنها a demandé au Prophète ﷺ quelle invocation prononcer si elle parvenait à reconnaître une nuit bénie.',
+          'Elle emploie le Nom divin « Al-’Afuww » qui signifie l’effacement total de la trace même du péché.',
+          'Recommandée durant les dix dernières nuits de Ramadan (Laylat al-Qadr), elle commence par « Allahumma innaka ‘Afuwwun... »'
+        ]
+      },
+      {
+        id: 95,
+        category: 'invocations',
+        answer: 'Subhanaka Allahumma wa bihamdika, ashhadu an la ilaha illa Anta, astaghfiruka wa atubu ilayk',
+        arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ',
+        subAnswer: '« Gloire et louange à Toi, Ô Allah ! J’atteste qu’il n’y a de divinité digne d’adoration que Toi, je Te demande pardon et je me repens à Toi. » (Kaffarat al-Majlis)',
+        clues: [
+          'Je suis récitée au moment de se lever pour clôturer une réunion, une discussion ou une assise.',
+          'D’après le hadith authentique, j’expie les paroles futiles ou erreurs commises durant l’assemblée.',
+          'Appelée « Kaffarat al-Majlis », je commence par « Subhanaka Allahumma wa bihamdika... »'
+        ]
+      },
+
+      // ==================== ANIMAUX HISTORIQUES (10) ====================
+      {
+        id: 96,
+        category: 'animaux',
+        answer: 'La chamelle du Prophète Salih (ناقة صالح)',
+        clues: [
+          'Les notables de Thamoud exigèrent comme preuve miraculeuse que j’émerge d’un rocher massif précis qu’ils désignèrent.',
+          'Un jour était réservé pour que je m’abreuve au puits de la cité, et le jour suivant appartenait aux habitants.',
+          'Qudar ibn Salif m’a tranché les jarrets, déclenchant le châtiment qui anéantit son peuple.'
+        ]
+      },
+      {
+        id: 97,
+        category: 'animaux',
+        answer: 'La baleine de Younous (حوت يونس)',
+        clues: [
+          'Allah m’a inspiré de ne pas briser un seul os ni déchirer la chair de l’homme que j’avais englouti.',
+          'Je me suis transformée en un navire vivant au fond des abysses où résonnait une glorification continue.',
+          'J’ai déposé le prophète Younous sur une terre dénudée et aride sur ordre divin.'
+        ]
+      },
+      {
+        id: 98,
+        category: 'animaux',
+        answer: 'La huppe de Souleyman (هدهد سليمان)',
+        clues: [
+          'Ma capacité à détecter les nappes d’eau souterraines me rendait indispensable lors des déplacements de l’armée royale.',
+          'Menacée d’être châtiée ou égorgée pour mon absence sans autorisation, j’ai apporté une nouvelle certaine d’un pays lointain.',
+          'J’ai transporté la lettre du prophète Souleyman commençant par la Basmala jusqu’au palais de la reine de Saba.'
+        ]
+      },
+      {
+        id: 99,
+        category: 'animaux',
+        answer: 'L’éléphant d’Abraha (فيل محمود)',
+        clues: [
+          'Lorsqu’on me tournait en direction du Yémen, de la Syrie ou de l’Orient, je me mettais aussitôt à courir.',
+          'Dès que l’on m’orientait vers la vallée sacrée de La Mecque, je m’agenouillais obstinément au sol malgré les coups.',
+          'Mon refus d’avancer précéda l’arrivée des nuées d’oiseaux (Tayran Ababil) dans la sourate Al-Fil.'
+        ]
+      },
+      {
+        id: 100,
+        category: 'animaux',
+        answer: 'L’araignée de la grotte de Thawr (العنكبوت)',
+        clues: [
+          'Le Coran cite ma demeure comme étant la plus fragile des demeures dans une parabole sur les faux protecteurs.',
+          'Mon ouvrage délicat à l’entrée d’une cavité au sud de La Mecque a dissuadé les pisteurs quraychites d’y jeter un regard.',
+          'J’ai contribué à protéger le Prophète ﷺ et Abou Bakr durant les trois jours de l’Hégire.'
+        ]
+      },
+      {
+        id: 101,
+        category: 'animaux',
+        answer: 'Al-Qaswa (القصواء - Chamelle du Prophète ﷺ)',
+        clues: [
+          'Les habitants de Médine saisissaient ma bride pour inviter le Prophète ﷺ chez eux, mais il répondait : « Laissez-la, car elle reçoit des ordres ».',
+          'Je me suis agenouillée sur un terrain servant de séchoir à dattes appartenant à deux orphelins, Sahl et Suhayl.',
+          'J’étais la monture fidèle du Prophète ﷺ lors de l’Hégire et du Pèlerinage d’Adieu.'
+        ]
+      },
+      {
+        id: 102,
+        category: 'animaux',
+        answer: 'Le chien des Gens de la Caverne (كلب أهل الكهف)',
+        clues: [
+          'Le Coran mentionne à quatre reprises ma présence dans le décompte mystérieux des compagnons réfugiés dans la montagne.',
+          'Quiconque m’aurait aperçu étendu à l’entrée avec mes deux pattes avant allongées sur le seuil aurait pris la fuite rempli d’effroi.',
+          'J’ai accompagné les jeunes croyants d’Al-Kahf durant leur sommeil miraculeux de trois cent neuf ans.'
+        ]
+      },
+      {
+        id: 103,
+        category: 'animaux',
+        answer: 'La fourmi de la vallée des fourmis (نملة سليمان)',
+        clues: [
+          'Mon avertissement plein de sagesse et d’équité fit sourire d’admiration un grand roi-prophète.',
+          'J’ai crié à mes semblables d’entrer dans leurs demeures afin que les troupes ne nous écrasent pas « sans s’en rendre compte ».',
+          'Une sourate entière du Saint Coran (Sourate 27 : An-Naml) porte mon nom.'
+        ]
+      },
+      {
+        id: 104,
+        category: 'animaux',
+        answer: 'La vache des Banu Isra’il (بقرة بني إسرائيل)',
+        clues: [
+          'À force de multiplier les questions sur mon âge, ma couleur et mes tâches, un peuple se compliqua lui-même un ordre initialement simple.',
+          'J’étais d’une couleur jaune vif uniforme, agréable à regarder, n’ayant jamais labouré la terre ni arrosé les champs.',
+          'Un morceau de ma chair servit à frapper une victime d’assassinat qui ressuscita pour désigner son meurtrier dans la sourate Al-Baqara.'
+        ]
+      },
+      {
+        id: 105,
+        category: 'animaux',
+        answer: 'L’âne de ‘Uzayr (حمار عزير)',
+        clues: [
+          'Mon maître se demanda comment Allah pourrait redonner vie à une cité en ruines, et Allah le fit mourir cent ans avec moi.',
+          'Alors que ses provisions de nourriture et de boisson étaient intactes au bout d’un siècle, mes os étaient blanchis et dispersés.',
+          'Allah rassembla mes ossements et les revêtit de chair sous les yeux de mon maître dans le verset 259 de la sourate Al-Baqara.'
+        ]
+      },
+
+      // ==================== LIEUX SACRÉS & HISTORIQUES (10) ====================
+      {
+        id: 106,
+        category: 'lieux',
+        answer: 'La Kaaba / Al-Masjid al-Haram (الكعبة المشرفة)',
+        clues: [
+          'Allah a fait de moi un lieu de rassemblement et un asile de sécurité pour les gens, entouré d’un territoire sacré (Haram).',
+          'Une seule prière accomplie dans mon enceinte équivaut en récompense à cent mille prières ailleurs.',
+          'Édifiée par Ibrahim et Ismaïl à Bakka (La Mecque), elle constitue l’orientation (Qibla) de tous les musulmans.'
+        ]
+      },
+      {
+        id: 107,
+        category: 'lieux',
+        answer: 'Masjid Al-Nabawi / Médine (المسجد النبوي)',
+        clues: [
+          'Mes premiers piliers furent faits de troncs de palmiers et ma toiture de branches recouvertes d’argile.',
+          'Entre la chaire (Minbar) et la demeure du Prophète ﷺ se trouve un espace nommé « Ar-Rawdah », l’un des jardins du Paradis.',
+          'Fondée par le Prophète ﷺ à Médine, une prière y vaut mille prières ailleurs.'
+        ]
+      },
+      {
+        id: 108,
+        category: 'lieux',
+        answer: 'Masjid Al-Aqsa / Jérusalem (المسجد الأقصى)',
+        clues: [
+          'D’après le hadith d’Abou Dharr, j’ai été édifié quarante années après la Mosquée Sacrée de La Mecque.',
+          'Durant seize à dix-sept mois après l’Hégire, les musulmans se sont tournés vers moi pour accomplir leurs prières.',
+          'Situé à Al-Quds, le Prophète ﷺ y a dirigé la prière de tous les prophètes lors de la nuit d’Al-Isra’.'
+        ]
+      },
+      {
+        id: 109,
+        category: 'lieux',
+        answer: 'La Grotte de Hira (غار حراء)',
+        clues: [
+          'Orientée directement en direction de la Kaaba, cette cavité étroite se situe au sommet de Jabal an-Nour.',
+          'Le Prophète ﷺ s’y retirait plusieurs nuits d’affilée durant le mois de Ramadan pour pratiquer le Tahannuth (recueillement).',
+          'C’est entre ses parois que retentirent les cinq premiers versets de la sourate Al-’Alaq : « Iqra ! ».'
+        ]
+      },
+      {
+        id: 110,
+        category: 'lieux',
+        answer: 'La Grotte de Thawr (غار ثور)',
+        clues: [
+          'Située au sud de La Mecque (à l’opposé de la route de Médine), son ascension abrupte blessa les pieds du Prophète ﷺ.',
+          'Abou Bakr y entra le premier pour en boucher les fissures avec des morceaux de son vêtement afin de protéger le Prophète ﷺ.',
+          'C’est dans cette grotte que le Prophète ﷺ rassura son compagnon : « Ne t’afflige pas, car Allah est avec nous ».'
+        ]
+      },
+      {
+        id: 111,
+        category: 'lieux',
+        answer: 'Le Mont Arafat (جبل عرفات)',
+        clues: [
+          'Situé à environ vingt kilomètres à l’est de La Mecque, je me trouve juste en dehors des limites du territoire sacré (Al-Hill).',
+          'Allah se vante auprès de Ses anges des pèlerins rassemblés sur ma plaine poussiéreuse et exauce leurs invocations.',
+          'La station en ce lieu le 9 Dhoul Hijja constitue le pilier suprême sans lequel le Hajj n’est pas valide.'
+        ]
+      },
+      {
+        id: 112,
+        category: 'lieux',
+        answer: 'Le Puits de Zamzam (بئر زمزم)',
+        clues: [
+          'Comblé et oublié durant des siècles, son emplacement fut révélé en songe à Abd al-Muttalib, grand-père du Prophète ﷺ.',
+          'L’ange Jibril a lavé le cœur noble du Prophète ﷺ avec son eau bénite avant l’Ascension nocturne.',
+          'Jaillie sous les pieds d’Ismaïl près de la Kaaba, cette eau répond à l’intention pour laquelle on la boit.'
+        ]
+      },
+      {
+        id: 113,
+        category: 'lieux',
+        answer: 'La Vallée de Badr (بدر)',
+        clues: [
+          'Le Coran désigne la journée qui s’y est déroulée sous le nom de « Yawm al-Furqan » (le Jour du Discernement).',
+          'Allah y envoya des milliers d’anges en renfort et fit descendre une pluie apaisante pour raffermir les pas des croyants.',
+          'Théâtre de la première grande victoire de l’Islam en l’an 2 de l’Hégire à 150 km au sud-ouest de Médine.'
+        ]
+      },
+      {
+        id: 114,
+        category: 'lieux',
+        answer: 'Le Mont Uhud (جبل أحد)',
+        clues: [
+          'Le Prophète ﷺ a dit de moi : « C’est une montagne qui nous aime et que nous aimons ».',
+          'Un détachement de cinquante archers fut posté sur une colline voisine pour protéger les arrières de l’armée.',
+          'Située au nord de Médine, cette montagne fut le théâtre de la bataille de l’an 3 H où Hamza tomba en martyr.'
+        ]
+      },
+      {
+        id: 115,
+        category: 'lieux',
+        answer: 'Al-Hudaybiya (الحديبية)',
+        clues: [
+          'C’est sous un arbre de ce lieu que les Compagnons prêtèrent le « Serment de l’Agrément » (Bay’at ar-Ridwan) au Prophète ﷺ.',
+          'Le traité de paix conclu ici en l’an 6 H fut qualifié par la sourate Al-Fath de « victoire éclatante » (Fathan Mubina).',
+          'Située à la lisière ouest de La Mecque, cette localité vit le Prophète ﷺ accepter une trêve de dix ans avec Quraych.'
+        ]
+      }
+    ];
+
+    // ÉTAT DE L'APPLICATION
+    let cards = [];
+    let favorites = JSON.parse(localStorage.getItem('islamic_cards_favs') || '[]');
+    let customCards = JSON.parse(localStorage.getItem('islamic_cards_custom') || '[]');
+    
+    let activeCategory = 'all';
+    let filteredCards = [];
+    let currentIndex = 0;
+    
+    let gameMode = 'master'; // 'master' ou 'solo'
+    let isAnswerRevealed = true;
+
+    // INITIALISATION
+    window.onload = function() {
+      cards = [...DEFAULT_CARDS, ...customCards];
+      updateTotalBadge();
+      renderCategories();
+      applyFilter('all');
+    };
+
+    function updateTotalBadge() {
+      document.getElementById('deckTotalBadge').innerText = `${cards.length} cartes`;
+    }
+
+    // AFFICHAGE DES PASTILLES DE CATÉGORIES
+    function renderCategories() {
+      const container = document.getElementById('categoryFilterContainer');
+      container.innerHTML = '';
+
+      Object.keys(CATEGORIES).forEach(key => {
+        const cat = CATEGORIES[key];
+        const count = key === 'all'
+          ? cards.length
+          : key === 'favorites'
+            ? cards.filter(c => favorites.includes(c.id)).length
+            : cards.filter(c => c.category === key).length;
+
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-xl font-medium flex items-center gap-1.5 transition text-xs border ${
+          activeCategory === key 
+            ? 'bg-amber-500 text-stone-950 font-bold border-amber-400 shadow-sm' 
+            : 'bg-stone-950 text-stone-300 border-stone-800 hover:border-stone-700'
+        }`;
+        btn.onclick = () => applyFilter(key);
+        btn.innerHTML = `<i class="fa-solid ${cat.icon}"></i> <span>${cat.label}</span> <span class="opacity-70 text-[10px]">(${count})</span>`;
+        container.appendChild(btn);
+      });
+    }
+
+    // FILTRAGE
+    function applyFilter(categoryKey) {
+      activeCategory = categoryKey;
+      renderCategories();
+
+      if (categoryKey === 'all') {
+        filteredCards = [...cards];
+      } else if (categoryKey === 'favorites') {
+        filteredCards = cards.filter(c => favorites.includes(c.id));
+      } else {
+        filteredCards = cards.filter(c => c.category === categoryKey);
+      }
+
+      currentIndex = 0;
+      isAnswerRevealed = (gameMode === 'master');
+      updateCardDisplay();
+    }
+
+    function handleSearch() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      if (!query) {
+        applyFilter(activeCategory);
+        return;
+      }
+
+      const pool = activeCategory === 'all'
+        ? cards
+        : activeCategory === 'favorites'
+          ? cards.filter(c => favorites.includes(c.id))
+          : cards.filter(c => c.category === activeCategory);
+
+      filteredCards = pool.filter(card => {
+        const inAnswer = card.answer.toLowerCase().includes(query);
+        const inSub = (card.subAnswer || '').toLowerCase().includes(query);
+        const inClues = card.clues.some(clue => clue.toLowerCase().includes(query));
+        return inAnswer || inSub || inClues;
+      });
+
+      currentIndex = 0;
+      isAnswerRevealed = (gameMode === 'master');
+      updateCardDisplay();
+    }
+
+    // MISE À JOUR DE LA CARTE AFFICHÉE
+    function updateCardDisplay() {
+      const cardEl = document.getElementById('cardElement');
+      cardEl.classList.remove('card-flip-enter');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('card-flip-enter');
+
+      const answerEl = document.getElementById('cardAnswer');
+      const arabicEl = document.getElementById('cardArabicAnswer');
+      const subAnswerEl = document.getElementById('cardSubAnswer');
+      const wrapperEl = document.getElementById('answerContentWrapper');
+      const maskOverlay = document.getElementById('maskOverlayBtn');
+      const eyeIcon = document.getElementById('eyeToggleIcon');
+
+      if (filteredCards.length === 0) {
+        document.getElementById('cardCategoryText').innerText = "Aucune carte";
+        answerEl.innerText = "Aucun résultat";
+        arabicEl.classList.add('hidden');
+        subAnswerEl.classList.add('hidden');
+        document.getElementById('cardCounter').innerText = "0 / 0";
+        document.getElementById('clue1Text').innerText = "Aucune carte ne correspond à votre recherche ou filtre actuel.";
+        document.getElementById('clue2Text').innerText = "Sélectionnez « Toutes » pour afficher l’ensemble du paquet.";
+        document.getElementById('clue3Text').innerText = "Vous pouvez aussi ajouter de nouvelles cartes via le bouton Ajouter.";
+        maskOverlay.classList.add('hidden');
+        wrapperEl.classList.remove('text-blur');
+        return;
+      }
+
+      const currentCard = filteredCards[currentIndex];
+
+      // Compteur & Catégorie
+      document.getElementById('cardCounter').innerText = `${currentIndex + 1} / ${filteredCards.length}`;
+      const catConfig = CATEGORIES[currentCard.category] || CATEGORIES.all;
+      document.getElementById('cardCategoryText').innerText = catConfig.label;
+
+      // Étoile Favoris
+      const favBtnIcon = document.querySelector('#favBtn i');
+      if (favorites.includes(currentCard.id)) {
+        favBtnIcon.className = "fa-solid fa-star text-amber-400";
+      } else {
+        favBtnIcon.className = "fa-regular fa-star text-stone-400";
+      }
+
+      // Réponse en en-tête (Texte principal + Arabe éventuel + Sous-titre éventuel)
+      answerEl.innerText = currentCard.answer;
+
+      if (currentCard.arabic) {
+        arabicEl.innerText = currentCard.arabic;
+        arabicEl.classList.remove('hidden');
+      } else {
+        arabicEl.classList.add('hidden');
+      }
+
+      if (currentCard.subAnswer) {
+        subAnswerEl.innerText = currentCard.subAnswer;
+        subAnswerEl.classList.remove('hidden');
+      } else {
+        subAnswerEl.classList.add('hidden');
+      }
+
+      // Visibilité de l'entête
+      if (isAnswerRevealed) {
+        maskOverlay.classList.add('hidden');
+        wrapperEl.classList.remove('text-blur');
+        eyeIcon.className = "fa-solid fa-eye text-emerald-400";
+      } else {
+        maskOverlay.classList.remove('hidden');
+        wrapperEl.classList.add('text-blur');
+        eyeIcon.className = "fa-solid fa-eye-slash text-amber-400";
+      }
+
+      // Affichage direct des 3 indices
+      document.getElementById('clue1Text').innerText = currentCard.clues[0] || '';
+      document.getElementById('clue2Text').innerText = currentCard.clues[1] || '';
+      document.getElementById('clue3Text').innerText = currentCard.clues[2] || '';
+    }
+
+    // NAVIGATION
+    function nextCard() {
+      if (filteredCards.length === 0) return;
+      currentIndex = (currentIndex + 1) % filteredCards.length;
+      isAnswerRevealed = (gameMode === 'master');
+      updateCardDisplay();
+    }
+
+    function prevCard() {
+      if (filteredCards.length === 0) return;
+      currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+      isAnswerRevealed = (gameMode === 'master');
+      updateCardDisplay();
+    }
+
+    function randomCard() {
+      if (filteredCards.length <= 1) return;
+      let newIdx = Math.floor(Math.random() * filteredCards.length);
+      if (newIdx === currentIndex) {
+        newIdx = (newIdx + 1) % filteredCards.length;
+      }
+      currentIndex = newIdx;
+      isAnswerRevealed = (gameMode === 'master');
+      updateCardDisplay();
+    }
+
+    function shuffleDeck() {
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+      }
+      currentIndex = 0;
+      isAnswerRevealed = (gameMode === 'master');
+      updateCardDisplay();
+    }
+
+    // MODE DE JEU
+    function setGameMode(mode) {
+      gameMode = mode;
+      isAnswerRevealed = (mode === 'master');
+
+      const masterBtn = document.getElementById('modeMasterBtn');
+      const soloBtn = document.getElementById('modeSoloBtn');
+
+      if (mode === 'master') {
+        masterBtn.className = "px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-emerald-700 text-white shadow";
+        soloBtn.className = "px-3 py-1.5 rounded-lg font-medium text-stone-400 hover:text-stone-200 transition flex items-center gap-1.5";
+      } else {
+        soloBtn.className = "px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-amber-500 text-stone-950 font-bold shadow";
+        masterBtn.className = "px-3 py-1.5 rounded-lg font-medium text-stone-400 hover:text-stone-200 transition flex items-center gap-1.5";
+      }
+
+      updateCardDisplay();
+    }
+
+    function toggleAnswerVisibility() {
+      isAnswerRevealed = !isAnswerRevealed;
+      updateCardDisplay();
+    }
+
+    // FAVORIS
+    function toggleFavorite() {
+      if (filteredCards.length === 0) return;
+      const currentId = filteredCards[currentIndex].id;
+
+      if (favorites.includes(currentId)) {
+        favorites = favorites.filter(id => id !== currentId);
+      } else {
+        favorites.push(currentId);
+      }
+
+      localStorage.setItem('islamic_cards_favs', JSON.stringify(favorites));
+      renderCategories();
+      updateCardDisplay();
+    }
+
+    // MODALS
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // AJOUT DE CARTE PERSONNALISÉE
+    function saveCustomCard(e) {
+      e.preventDefault();
+      
+      const newCategory = document.getElementById('newCategory').value;
+      const newAnswer = document.getElementById('newAnswer').value.trim();
+      const newArabic = document.getElementById('newArabic').value.trim();
+      const newSubAnswer = document.getElementById('newSubAnswer').value.trim();
+      const newClue1 = document.getElementById('newClue1').value.trim();
+      const newClue2 = document.getElementById('newClue2').value.trim();
+      const newClue3 = document.getElementById('newClue3').value.trim();
+
+      if (!newAnswer || !newClue1 || !newClue2 || !newClue3) return;
+
+      const newCard = {
+        id: Date.now(),
+        category: newCategory,
+        answer: newAnswer,
+        arabic: newArabic || undefined,
+        subAnswer: newSubAnswer || undefined,
+        clues: [newClue1, newClue2, newClue3]
+      };
+
+      customCards.push(newCard);
+      localStorage.setItem('islamic_cards_custom', JSON.stringify(customCards));
+      
+      cards.push(newCard);
+      updateTotalBadge();
+      applyFilter(newCategory);
+
+      document.getElementById('addCardForm').reset();
+      closeModal('addCardModal');
+
+      const createdIndex = filteredCards.findIndex(c => c.id === newCard.id);
+      if (createdIndex !== -1) {
+        currentIndex = createdIndex;
+        updateCardDisplay();
+      }
+    }
+
+    // RACCOURCIS CLAVIER
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight') nextCard();
+      if (e.key === 'ArrowLeft') prevCard();
+      if (e.code === 'Space') {
+        e.preventDefault();
+        toggleAnswerVisibility();
+      }
+    });
+  </script>
+</body>
+</html>
